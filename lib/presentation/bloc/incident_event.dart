@@ -45,43 +45,39 @@ class IncidentLoadByIdRequested extends IncidentEvent {
 
 // Create incident
 class IncidentCreateRequested extends IncidentEvent {
-  final String title;
   final String description;
   final String incidentType;
   final String address;
-  final double? latitude;
-  final double? longitude;
+  final double latitude;
+  final double longitude;
   final String priority;
   final List<String>? images;
 
   const IncidentCreateRequested({
-    required this.title,
     required this.description,
     required this.incidentType,
     required this.address,
-    this.latitude,
-    this.longitude,
+    required this.latitude,
+    required this.longitude,
     this.priority = 'medium',
     this.images,
   });
 
   @override
   List<Object?> get props => [
-        title,
-        description,
-        incidentType,
-        address,
-        latitude,
-        longitude,
-        priority,
-        images,
-      ];
+    description,
+    incidentType,
+    address,
+    latitude,
+    longitude,
+    priority,
+    images,
+  ];
 }
 
 // Update incident
 class IncidentUpdateRequested extends IncidentEvent {
   final String id;
-  final String? title;
   final String? description;
   final String? incidentType;
   final String? address;
@@ -92,7 +88,6 @@ class IncidentUpdateRequested extends IncidentEvent {
 
   const IncidentUpdateRequested({
     required this.id,
-    this.title,
     this.description,
     this.incidentType,
     this.address,
@@ -104,16 +99,15 @@ class IncidentUpdateRequested extends IncidentEvent {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        description,
-        incidentType,
-        address,
-        latitude,
-        longitude,
-        priority,
-        images,
-      ];
+    id,
+    description,
+    incidentType,
+    address,
+    latitude,
+    longitude,
+    priority,
+    images,
+  ];
 }
 
 // Delete incident

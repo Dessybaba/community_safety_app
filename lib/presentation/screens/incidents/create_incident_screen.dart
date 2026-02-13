@@ -17,22 +17,31 @@ class CreateIncidentScreen extends StatefulWidget {
 
 class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _addressController = TextEditingController();
 
   String _selectedType = 'road_hazard';
   String _selectedPriority = 'medium';
 
+  // Location coordinates
+  double? _latitude;
+  double? _longitude;
+
   final List<Map<String, dynamic>> _incidentTypes = [
-    {'value': 'road_hazard', 'label': 'Road Hazard', 'icon': Icons.warning_amber},
+    {
+      'value': 'road_hazard',
+      'label': 'Road Hazard',
+      'icon': Icons.warning_amber,
+    },
     {'value': 'theft', 'label': 'Theft', 'icon': Icons.security},
     {'value': 'flooding', 'label': 'Flooding', 'icon': Icons.water_damage},
     {'value': 'power_outage', 'label': 'Power Outage', 'icon': Icons.power_off},
-    {'value': 'fire_outbreak', 'label': 'Fire Outbreak', 'icon': Icons.local_fire_department},
-    {'value': 'medical_emergency', 'label': 'Medical Emergency', 'icon': Icons.medical_services},
-    {'value': 'violence', 'label': 'Violence', 'icon': Icons.dangerous},
-    {'value': 'vandalism', 'label': 'Vandalism', 'icon': Icons.broken_image},
+    {'value': 'fire', 'label': 'Fire', 'icon': Icons.local_fire_department},
+    {
+      'value': 'medical_emergency',
+      'label': 'Medical Emergency',
+      'icon': Icons.medical_services,
+    },
     {'value': 'other', 'label': 'Other', 'icon': Icons.more_horiz},
   ];
 
@@ -40,12 +49,15 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
     {'value': 'low', 'label': 'Low', 'color': AppColors.priorityLow},
     {'value': 'medium', 'label': 'Medium', 'color': AppColors.priorityMedium},
     {'value': 'high', 'label': 'High', 'color': AppColors.priorityHigh},
-    {'value': 'critical', 'label': 'Critical', 'color': AppColors.priorityCritical},
+    {
+      'value': 'critical',
+      'label': 'Critical',
+      'color': AppColors.priorityCritical,
+    },
   ];
 
   @override
   void dispose() {
-    _titleController.dispose();
     _descriptionController.dispose();
     _addressController.dispose();
     super.dispose();
@@ -53,24 +65,52 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
 
   void _handleSubmit() {
     if (_formKey.currentState!.validate()) {
+      // Check if coordinates are available
+      if (_latitude == null || _longitude == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please provide location coordinates'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        return;
+      }
+
       context.read<IncidentBloc>().add(
-            IncidentCreateRequested(
-              title: _titleController.text.trim(),
-              description: _descriptionController.text.trim(),
-              incidentType: _selectedType,
-              address: _addressController.text.trim(),
-              priority: _selectedPriority,
-            ),
-          );
+        IncidentCreateRequested(
+          description: _descriptionController.text.trim(),
+          incidentType: _selectedType,
+          address: _addressController.text.trim(),
+          latitude: _latitude!,
+          longitude: _longitude!,
+          priority: _selectedPriority,
+        ),
+      );
     }
+  }
+
+  Future<void> _getCurrentLocation() async {
+    // TODO: Implement using geolocator package
+    // For now, using default Lagos coordinates
+    // You should replace this with actual geolocation
+    setState(() {
+      _latitude = 6.5244;
+      _longitude = 3.3792;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Location coordinates set'),
+        backgroundColor: AppColors.success,
+        duration: Duration(seconds: 2),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Report Incident'),
-      ),
+      appBar: AppBar(title: const Text('Report Incident')),
       body: BlocConsumer<IncidentBloc, IncidentState>(
         listener: (context, state) {
           if (state is IncidentCreateSuccess) {
@@ -100,23 +140,6 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Title
-                  CustomTextField(
-                    controller: _titleController,
-                    labelText: AppStrings.incidentTitle,
-                    hintText: 'Brief title of the incident',
-                    prefixIcon: Icons.title,
-                    enabled: !isLoading,
-                    maxLength: 100,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return AppStrings.fieldRequired;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
                   // Description
                   CustomTextField(
                     controller: _descriptionController,
@@ -161,7 +184,11 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
                           value: type['value'] as String,
                           child: Row(
                             children: [
-                              Icon(type['icon'] as IconData, size: 20, color: AppColors.primary),
+                              Icon(
+                                type['icon'] as IconData,
+                                size: 20,
+                                color: AppColors.primary,
+                              ),
                               const SizedBox(width: 12),
                               Text(type['label'] as String),
                             ],
@@ -179,7 +206,7 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Location
+                  // Location Address
                   CustomTextField(
                     controller: _addressController,
                     labelText: AppStrings.location,
@@ -192,6 +219,31 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
                       }
                       return null;
                     },
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Get Location Button
+                  OutlinedButton.icon(
+                    onPressed: isLoading ? null : _getCurrentLocation,
+                    icon: Icon(
+                      _latitude != null
+                          ? Icons.check_circle
+                          : Icons.my_location,
+                      color: _latitude != null ? AppColors.success : null,
+                    ),
+                    label: Text(
+                      _latitude != null
+                          ? 'Location Set (${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)})'
+                          : 'Get Current Location',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      side: BorderSide(
+                        color: _latitude != null
+                            ? AppColors.success
+                            : AppColors.border,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -222,8 +274,12 @@ class _CreateIncidentScreenState extends State<CreateIncidentScreen> {
                         backgroundColor: AppColors.gray100,
                         selectedColor: priority['color'],
                         labelStyle: TextStyle(
-                          color: isSelected ? AppColors.white : AppColors.textPrimary,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? AppColors.white
+                              : AppColors.textPrimary,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       );
                     }).toList(),

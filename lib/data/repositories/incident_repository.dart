@@ -56,12 +56,11 @@ class IncidentRepository {
 
   // Create Incident
   Future<IncidentModel> createIncident({
-    required String title,
     required String description,
     required String incidentType,
     required String address,
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
     String priority = 'medium',
     List<String>? images,
   }) async {
@@ -82,7 +81,6 @@ class IncidentRepository {
   // Update Incident
   Future<IncidentModel> updateIncident({
     required String id,
-    String? title,
     String? description,
     String? incidentType,
     String? address,

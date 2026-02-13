@@ -79,28 +79,31 @@ class IncidentRemoteDataSource {
     required String description,
     required String incidentType,
     required String address,
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
     List<String>? images,
   }) async {
     try {
+      final requestData = {
+        'type': incidentType,
+        'description': description,
+        'location': [longitude, latitude], // Send as simple array
+        'address': address, // Send address separately at root level
+        if (images != null && images.isNotEmpty) 'images': images,
+      };
+
+      print('Creating incident with data: $requestData'); // Debug log
+
       final response = await _apiClient.post(
         ApiConstants.incidents,
-        data: {
-          // Backend expects: type, description, location: [lng, lat], address
-          'type': incidentType,
-          'description': description,
-          if (latitude != null && longitude != null)
-            'location': [longitude, latitude],
-          'address': address,
-          if (images != null) 'images': images,
-        },
+        data: requestData,
       );
 
       // Backend returns: { data: { incident: {...} } }
       final data = response.data['data']['incident'] as Map<String, dynamic>;
       return IncidentModel.fromJson(data);
     } on DioException catch (e) {
+      print('Error creating incident: ${e.response?.data}'); // Debug log
       throw _handleError(e);
     }
   }
@@ -121,10 +124,7 @@ class IncidentRemoteDataSource {
       if (description != null) data['description'] = description;
       if (incidentType != null) data['type'] = incidentType;
       if (images != null) data['images'] = images;
-
-      if (address != null) {
-        data['address'] = address;
-      }
+      if (address != null) data['address'] = address;
       if (latitude != null && longitude != null) {
         data['location'] = [longitude, latitude];
       }

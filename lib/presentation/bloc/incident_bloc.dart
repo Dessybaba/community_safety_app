@@ -37,11 +37,13 @@ class IncidentBloc extends Bloc<IncidentEvent, IncidentState> {
       if (incidents.isEmpty) {
         emit(const IncidentEmpty());
       } else {
-        emit(IncidentLoaded(
-          incidents: incidents,
-          hasMore: incidents.length >= event.limit,
-          currentPage: event.page,
-        ));
+        emit(
+          IncidentLoaded(
+            incidents: incidents,
+            hasMore: incidents.length >= event.limit,
+            currentPage: event.page,
+          ),
+        );
       }
     } catch (e) {
       emit(IncidentError(e.toString().replaceAll('Exception: ', '')));
@@ -79,7 +81,9 @@ class IncidentBloc extends Bloc<IncidentEvent, IncidentState> {
       final incidents = await _incidentRepository.getMyIncidents();
 
       if (incidents.isEmpty) {
-        emit(const IncidentEmpty(message: 'You have not reported any incidents'));
+        emit(
+          const IncidentEmpty(message: 'You have not reported any incidents'),
+        );
       } else {
         emit(IncidentLoaded(incidents: incidents, hasMore: false));
       }
@@ -112,7 +116,6 @@ class IncidentBloc extends Bloc<IncidentEvent, IncidentState> {
       emit(IncidentLoading());
 
       final incident = await _incidentRepository.createIncident(
-        title: event.title,
         description: event.description,
         incidentType: event.incidentType,
         address: event.address,
@@ -138,7 +141,6 @@ class IncidentBloc extends Bloc<IncidentEvent, IncidentState> {
 
       final incident = await _incidentRepository.updateIncident(
         id: event.id,
-        title: event.title,
         description: event.description,
         incidentType: event.incidentType,
         address: event.address,
@@ -188,11 +190,13 @@ class IncidentBloc extends Bloc<IncidentEvent, IncidentState> {
       if (incidents.isEmpty) {
         emit(const IncidentEmpty(message: 'No incidents match your search'));
       } else {
-        emit(IncidentLoaded(
-          incidents: incidents,
-          hasMore: incidents.length >= event.limit,
-          currentPage: event.page,
-        ));
+        emit(
+          IncidentLoaded(
+            incidents: incidents,
+            hasMore: incidents.length >= event.limit,
+            currentPage: event.page,
+          ),
+        );
       }
     } catch (e) {
       emit(IncidentError(e.toString().replaceAll('Exception: ', '')));
